@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Basic App",
+    "slug": "basic-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "buildNumber": "1",
+      "supportsTabletMode": false,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "This app uses Face ID for secure authentication",
+        "LSApplicationQueriesSchemes": ["https"]
+      },
+      "bundleIdentifier": "com.basicapp.ios"
+    },
+    "android": {
+      "versionCode": 1,
+      "package": "com.basicapp.ios"
+    },
+    "plugins": [
+      [
+        "expo-apple-authentication",
+        {
+          "isEnabled": true
+        }
+      ]
+    ],
+    "scheme": "basicapp"
+  }
+}
