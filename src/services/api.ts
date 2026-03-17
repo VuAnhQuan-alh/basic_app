@@ -1,10 +1,32 @@
+import Constants from 'expo-constants';
+
 // API Service for future integrations
 // This is where you'll add your API calls using TanStack Query
 
+function resolveBaseURL() {
+  const configuredBaseURL = ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
+      ?.EXPO_PUBLIC_API_URL as string | undefined) || 'http://localhost:3001' || 'https://api.example.com';
+
+  if (!/localhost|127\.0\.0\.1/.test(configuredBaseURL)) {
+    return configuredBaseURL;
+  }
+
+  const hostUri =
+    (Constants.expoConfig as { hostUri?: string } | null)?.hostUri ||
+    ((Constants as unknown as { manifest2?: { extra?: { expoClient?: { hostUri?: string } } } })
+      .manifest2?.extra?.expoClient?.hostUri ?? '');
+
+  const host = hostUri.split(':')[0];
+
+  if (!host) {
+    return configuredBaseURL;
+  }
+
+  return configuredBaseURL.replace('localhost', host).replace('127.0.0.1', host);
+}
+
 class ApiService {
-  private baseURL: string =
-    ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-      ?.EXPO_PUBLIC_API_URL as string | undefined) || 'https://api.example.com';
+  private baseURL: string = resolveBaseURL();
 
   async get<T>(endpoint: string, options?: RequestInit): Promise<T> {
     const response = await fetch(`${this.baseURL}${endpoint}`, {
@@ -16,7 +38,17 @@ class ApiService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      let errorMessage = `API Error: ${response.status} ${response.statusText}`;
+
+      try {
+        const errorBody = await response.json();
+        if (errorBody?.message) {
+          errorMessage = errorBody.message;
+        }
+      } catch (error) {
+      }
+
+      throw new Error(errorMessage);
     }
 
     return response.json();

@@ -22,3 +22,13 @@ web-build/
 .next/
 out/
 build/
+
+# iOS native (after init/prebuild)
+ios/Pods/
+ios/build/
+ios/vendor/
+ios/.symlinks/
+ios/DerivedData/
+ios/.xcode.env.local
+ios/**/xcuserdata/
+ios/**/*.xcuserstate

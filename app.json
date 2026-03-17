@@ -1,14 +1,16 @@
 {
   "expo": {
-    "name": "Basic App",
-    "slug": "basic-app",
+    "name": "IOS App",
+    "slug": "ios-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
       "buildNumber": "1",
       "supportsTabletMode": false,
+      "usesAppleSignIn": true,
       "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
         "NSFaceIDUsageDescription": "This app uses Face ID for secure authentication",
         "LSApplicationQueriesSchemes": ["https"]
       },

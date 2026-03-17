@@ -10,11 +10,12 @@ import {
 import { useTheme } from '../theme/ThemeProvider';
 import { useAuthStore } from '../hooks/useAuthStore';
 import AppleSignInButton from '../components/AppleSignInButton';
+import Button from '../components/Button';
 import Card from '../components/Card';
 
 export default function AuthScreen() {
   const { theme } = useTheme();
-  const { signInWithApple, error, setError } = useAuthStore();
+  const { signInWithApple, signInAsDev, error, setError } = useAuthStore();
   const [fadeAnim] = React.useState(new Animated.Value(0));
 
   React.useEffect(() => {
@@ -125,6 +126,15 @@ export default function AuthScreen() {
                 onSuccess={handleAppleSignIn}
                 onError={(err) => setError(err)}
               />
+
+              {__DEV__ && (
+                <Button
+                  title="Vào app (Dev)"
+                  onPress={signInAsDev}
+                  variant="secondary"
+                  size="md"
+                />
+              )}
             </View>
           </Card>
 

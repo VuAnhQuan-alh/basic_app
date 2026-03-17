@@ -4,23 +4,23 @@
 
 ### System Requirements
 - macOS 12 or later
-- iPhone 16 or later (iOS 18+)
+- iPhone (real device) or iOS Simulator
 - Xcode 15 or later
-- Node.js 16+ and npm/yarn
+- Node.js 18+ and pnpm
 - Apple Developer Account (free or paid)
 
 ### Verify Prerequisites
 ```bash
-# Check Node.js version (should be 16+)
+# Check Node.js version (should be 18+)
 node --version
 
-# Check npm version
-npm --version
+# Check pnpm version
+pnpm --version
 
 # Check Xcode is installed
 xcode-select --print-path
 
-# Check iOS SDK versions available
+# Install command line tools if needed
 xcode-select --install  # If Xcode not installed
 ```
 
@@ -28,14 +28,15 @@ xcode-select --install  # If Xcode not installed
 
 ## Step 1: Install All Tools
 
-### 1.1 Install Node.js (if not already installed)
+### 1.1 Install Node.js + pnpm (if not already installed)
 ```bash
 # Using Homebrew
 brew install node
+brew install pnpm
 
 # Verify installation
 node --version  # v18+ recommended
-npm --version   # 9+ recommended
+pnpm --version
 ```
 
 ### 1.2 Install Xcode from App Store
@@ -50,10 +51,10 @@ sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 sudo xcodebuild -license accept
 ```
 
-### 1.4 Install Expo CLI
+### 1.4 Install CocoaPods (if needed)
 ```bash
-npm install -g expo-cli
-expo --version  # Should show version number
+sudo gem install cocoapods
+pod --version
 ```
 
 ---
@@ -62,15 +63,12 @@ expo --version  # Should show version number
 
 ### 2.1 Navigate to Project
 ```bash
-cd /Volumes/sandisk/media/docs/themes/basic_app
+cd /Volumes/sandisk/media/docs/themes/basic-app/ios-app
 ```
 
 ### 2.2 Install Dependencies
 ```bash
-npm install
-
-# Or with yarn:
-yarn install
+pnpm install
 ```
 
 ### 2.3 Install iOS Pod Dependencies
@@ -156,7 +154,7 @@ Edit `app.json`:
 
 ### 5.1 Start Development Server
 ```bash
-npm start
+pnpm start
 
 # You should see:
 # Expo ready at http://localhost:8081
@@ -168,10 +166,10 @@ npm start
 # Keep previous terminal running, open new terminal
 
 # Option 1: Direct run on connected device
-npm run ios
+pnpm ios
 
 # Option 2: Using Expo CLI
-i  # Press 'i' in the previous terminal with npm start
+i  # Press 'i' in terminal running pnpm start
 ```
 
 ### 5.3 What to Expect
@@ -195,8 +193,8 @@ i  # Press 'i' in the previous terminal with npm start
 **Solution:**
 ```bash
 # Clean and rebuild
-npm start -- --clear
-npm run ios
+pnpm start -- --clear
+pnpm ios
 ```
 
 ### Problem: Apple Sign In Fails Immediately
@@ -232,7 +230,7 @@ killall -9 expo
 killall -9 node
 
 # Then start fresh
-npm start -- --clear
+pnpm start -- --clear
 ```
 
 ### Problem: Device Not Appearing in Xcode
@@ -252,7 +250,7 @@ xcrun xcode-select --print-path
 ### 7.1 Using EAS Build (Recommended)
 ```bash
 # Install EAS CLI
-npm install -g eas-cli
+pnpm add -g eas-cli
 
 # Login to Expo account
 eas login
@@ -267,7 +265,7 @@ eas build --platform ios --auto-submit
 ### 7.2 Manual Build with Xcode
 ```bash
 # Generate production build
-npm run ios -- --mode Release
+pnpm ios -- --configuration Release
 
 # Then use Xcode to upload to App Store
 ```
@@ -279,10 +277,10 @@ npm run ios -- --mode Release
 ### Daily Workflow
 ```bash
 # Terminal 1: Start dev server
-npm start
+pnpm start
 
 # Terminal 2: Run on device
-npm run ios
+pnpm ios
 
 # Make code changes, save file
 # App hot-reloads automatically on device
@@ -297,7 +295,7 @@ npm run ios
 ### Debugging
 ```bash
 # Open Expo DevTools
-# Press 'd' in terminal during npm start
+# Press 'd' in terminal during pnpm start
 
 # View logs:
 # Press 'j' - JavaScript logs
@@ -310,14 +308,33 @@ npm run ios
 
 ```bash
 # Start dev server
-npm start
+pnpm start
 
 # Run on iOS device
-npm run ios
+pnpm ios
 
 # Run on iOS simulator (if you have one)
-npm run ios -- --simulator
+pnpm ios -- --simulator
 
+# Reset Metro cache
+pnpm start -- --reset-cache
+
+# Reinstall Pods when native deps changed
+cd ios && pod install && cd ..
+
+
+## Step 8: Git Ignore after iOS init/prebuild
+
+After generating native iOS files, make sure these folders are ignored:
+
+- `ios/Pods/`
+- `ios/build/`
+- `ios/vendor/`
+- `ios/.symlinks/`
+- `ios/DerivedData/`
+- `ios/**/xcuserdata/`
+
+Keep source files tracked (for example: `ios/Podfile`, `ios/IOSApp/*`, `ios/*.xcodeproj`).
 # Clear cache and restart
 npm start -- --clear
 

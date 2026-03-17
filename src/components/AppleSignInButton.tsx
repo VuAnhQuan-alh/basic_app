@@ -1,16 +1,10 @@
-import React, { useState } from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  View,
-  ActivityIndicator,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Text, StyleSheet, View, ActivityIndicator } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useTheme } from '../theme/ThemeProvider';
 
 interface AppleSignInButtonProps {
-  onSuccess: () => void;
+  onSuccess: () => Promise<void> | void;
   onError: (error: string) => void;
 }
 
@@ -20,74 +14,132 @@ export default function AppleSignInButton({
 }: AppleSignInButtonProps) {
   const { theme } = useTheme();
   const [loading, setLoading] = useState(false);
+  const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    AppleAuthentication.isAvailableAsync()
+      .then((available) => {
+        if (mounted) {
+          setIsAvailable(available);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setIsAvailable(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const getErrorMessage = (error: any) => {
+    switch (error?.code) {
+      case 'ERR_REQUEST_CANCELED':
+        return '';
+      case 'ERR_REQUEST_UNKNOWN':
+      case 'ERR_REQUEST_FAILED':
+        return 'Apple Sign In chưa sẵn sàng. Hãy kiểm tra bundle ID, capability Sign In with Apple, và chạy lại app sau khi build lại iOS.';
+      default:
+        return error?.message || 'Không thể đăng nhập với Apple';
+    }
+  };
 
   const handleAppleSignIn = async () => {
     setLoading(true);
     try {
-      const credential = await AppleAuthentication.signInAsync({
-        requestedScopes: [
-          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-          AppleAuthentication.AppleAuthenticationScope.EMAIL,
-        ],
-      });
-      onSuccess();
+      await onSuccess();
     } catch (error: any) {
-      if (error.code !== 'ERR_CANCELED') {
-        onError(error.message || 'Failed to sign in with Apple');
+      const message = getErrorMessage(error);
+      if (message) {
+        onError(message);
       }
     } finally {
       setLoading(false);
     }
   };
 
+  if (isAvailable === null) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="small" color={theme.primary} />
+      </View>
+    );
+  }
+
+  if (!isAvailable) {
+    return (
+      <View
+        style={[
+          styles.unavailableBox,
+          {
+            backgroundColor: theme.muted,
+            borderColor: theme.border,
+          },
+        ]}
+      >
+        <Text style={[styles.unavailableText, { color: theme.mutedForeground }]}>
+          Apple Sign In chỉ khả dụng trên iOS hỗ trợ tính năng này. Nên test trên thiết bị thật hoặc development build iOS đã bật capability.
+        </Text>
+      </View>
+    );
+  }
+
   return (
-    <TouchableOpacity
-      style={[
-        styles.button,
-        {
-          backgroundColor: theme.primary,
-        },
-      ]}
-      onPress={handleAppleSignIn}
-      disabled={loading}
-      activeOpacity={0.8}
+    <View style={styles.buttonContainer}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={theme.primaryForeground} />
-      ) : (
-        <View style={styles.content}>
-          <Text
-            style={[
-              styles.text,
-              {
-                color: theme.primaryForeground,
-              },
-            ]}
-          >
-            Sign In with Apple
-          </Text>
+      {loading && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="small" color={theme.primaryForeground} />
         </View>
       )}
-    </TouchableOpacity>
+      <AppleAuthentication.AppleAuthenticationButton
+        buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+        buttonStyle={
+          theme.primary === '#18181b'
+            ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+            : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
+        }
+        cornerRadius={8}
+        style={styles.button}
+        onPress={handleAppleSignIn}
+        disabled={loading}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  buttonContainer: {
+    position: 'relative',
+  },
   button: {
+    width: '100%',
+    height: 50,
+  },
+  loadingContainer: {
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.18)',
     borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 44,
   },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+  unavailableBox: {
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
   },
-  text: {
-    fontSize: 16,
-    fontWeight: '600',
+  unavailableText: {
+    fontSize: 13,
+    lineHeight: 18,
   },
 });
